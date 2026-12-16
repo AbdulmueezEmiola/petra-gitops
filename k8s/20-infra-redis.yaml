@@ -1,0 +1,52 @@
+# redis/redis-stack-server (not plain redis) - this repo needs the search
+# module for LangGraph's Redis checkpointer (see docs/adr/0001).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: petra
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: redis }
+  template:
+    metadata:
+      labels: { app: redis }
+    spec:
+      containers:
+        - name: redis
+          image: redis/redis-stack-server:latest
+          ports:
+            - containerPort: 6379
+          env:
+            - { name: REDIS_ARGS, value: "--appendonly yes" }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 5
+          livenessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 6
+          resources:
+            requests: { cpu: "50m", memory: "256Mi" }
+            limits: { memory: "512Mi" }
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: petra
+spec:
+  selector: { app: redis }
+  ports:
+    - port: 6379
+      targetPort: 6379

@@ -1,0 +1,12 @@
+apiVersion: v2
+name: petra-assistant
+description: >-
+  PETRA's Sprint 5 LangGraph triage assistant (agents/petra_assistant) -
+  FastAPI + a 7-node LangGraph graph, a Kafka consumer that resumes a paused
+  triage run on exception.resolved, and Redis-backed durable checkpoints.
+  Packaged as its own Helm chart (rather than a plain manifest, like the
+  five .NET services) to demonstrate chart-based packaging for the one
+  component that's a Kafka consumer, not just an HTTP service.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

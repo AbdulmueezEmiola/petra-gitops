@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: operations-api
+  namespace: petra
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: operations-api }
+  template:
+    metadata:
+      labels: { app: operations-api }
+    spec:
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z sqlserver 1433; do echo waiting for sqlserver; sleep 3; done
+              until nc -z kafka 9092; do echo waiting for kafka; sleep 3; done
+              until nc -z redis 6379; do echo waiting for redis; sleep 3; done
+              until nc -z cosmos 8081; do echo waiting for cosmos; sleep 3; done
+      containers:
+        - name: operations-api
+          image: petra/operations-api:dev
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5219
+          env:
+            # Same dev-header auth stub local dev already runs under -
+            # DevAuthenticationHandler only registers when IsDevelopment().
+            # Real auth is Sprint 6 Phase E (Entra ID), out of scope here.
+            - { name: ASPNETCORE_ENVIRONMENT, value: "Development" }
+          envFrom:
+            - configMapRef: { name: petra-config }
+            - secretRef: { name: petra-sql-secret }
+            - secretRef: { name: petra-cosmos-secret }
+          readinessProbe:
+            httpGet: { path: /health, port: 5219 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet: { path: /health, port: 5219 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 6
+          resources:
+            requests: { cpu: "50m", memory: "128Mi" }
+            limits: { memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: operations-api
+  namespace: petra
+spec:
+  selector: { app: operations-api }
+  ports:
+    - port: 5219
+      targetPort: 5219

@@ -1,0 +1,52 @@
+# Heavy and slow to start - see deploy/k8s/README.md for the measured
+# footprint on this machine and the documented fallback if it doesn't fit.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cosmos
+  namespace: petra
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cosmos }
+  template:
+    metadata:
+      labels: { app: cosmos }
+    spec:
+      containers:
+        - name: cosmos
+          image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
+          args: ["--protocol", "https"]
+          ports:
+            - containerPort: 8081
+            - containerPort: 8080
+            - containerPort: 1234
+          env:
+            - { name: AZURE_COSMOS_EMULATOR_PARTITION_COUNT, value: "20" }
+          readinessProbe:
+            httpGet: { path: /ready, port: 8080 }
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet: { path: /ready, port: 8080 }
+            initialDelaySeconds: 180
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 10
+          resources:
+            requests: { cpu: "500m", memory: "2Gi" }
+            limits: { memory: "3Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cosmos
+  namespace: petra
+spec:
+  selector: { app: cosmos }
+  ports:
+    - { name: data, port: 8081, targetPort: 8081 }
+    - { name: ready, port: 8080, targetPort: 8080 }
+    - { name: gremlin, port: 1234, targetPort: 1234 }

@@ -1,0 +1,48 @@
+# No Service: this host has no inbound HTTP (it's 4 Kafka consumer
+# BackgroundServices + the outbox-adjacent rebuild host - see Program.cs).
+# No liveness probe either - there's no HTTP endpoint to check, and nothing
+# else worth polling; a crash is caught by Kubernetes' default
+# restart-on-exit behavior for the container.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processing-functions
+  namespace: petra
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: processing-functions }
+  template:
+    metadata:
+      labels: { app: processing-functions }
+    spec:
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z sqlserver 1433; do echo waiting for sqlserver; sleep 3; done
+              until nc -z kafka 9092; do echo waiting for kafka; sleep 3; done
+              until nc -z redis 6379; do echo waiting for redis; sleep 3; done
+              until nc -z cosmos 8081; do echo waiting for cosmos; sleep 3; done
+              until nc -z corebanking-mock 5134; do echo waiting for corebanking-mock; sleep 3; done
+      containers:
+        - name: processing-functions
+          image: petra/processing-functions:dev
+          imagePullPolicy: Never
+          env:
+            # This is a generic host (Host.CreateApplicationBuilder), not
+            # ASP.NET Core - it reads DOTNET_ENVIRONMENT, not
+            # ASPNETCORE_ENVIRONMENT. Needed so the Cosmos:AllowInvalidCert
+            # cert bypass in Program.cs (also gated on IsDevelopment()) still
+            # takes effect against the in-cluster Cosmos emulator.
+            - { name: DOTNET_ENVIRONMENT, value: "Development" }
+          envFrom:
+            - configMapRef: { name: petra-config }
+            - secretRef: { name: petra-sql-secret }
+            - secretRef: { name: petra-cosmos-secret }
+          resources:
+            requests: { cpu: "50m", memory: "128Mi" }
+            limits: { memory: "384Mi" }

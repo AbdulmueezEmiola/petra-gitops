@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: corebanking-mock
+  namespace: petra
+spec:
+  # Pinned to 1: idempotency is an in-memory ConcurrentDictionary per process
+  # (Petra.CoreBanking.Mock/Program.cs), not a shared store - a second replica
+  # would let a retried request double-post against whichever pod didn't see
+  # the original.
+  replicas: 1
+  selector:
+    matchLabels: { app: corebanking-mock }
+  template:
+    metadata:
+      labels: { app: corebanking-mock }
+    spec:
+      containers:
+        - name: corebanking-mock
+          image: petra/corebanking-mock:dev
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5134
+          envFrom:
+            - configMapRef: { name: petra-config }
+          readinessProbe:
+            httpGet: { path: /health, port: 5134 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet: { path: /health, port: 5134 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 6
+          resources:
+            requests: { cpu: "25m", memory: "64Mi" }
+            limits: { memory: "192Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: corebanking-mock
+  namespace: petra
+spec:
+  selector: { app: corebanking-mock }
+  ports:
+    - port: 5134
+      targetPort: 5134

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingestion-api
+  namespace: petra
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: ingestion-api }
+  template:
+    metadata:
+      labels: { app: ingestion-api }
+    spec:
+      initContainers:
+        - name: wait-for-deps
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              until nc -z sqlserver 1433; do echo waiting for sqlserver; sleep 3; done
+              until nc -z kafka 9092; do echo waiting for kafka; sleep 3; done
+              until nc -z azurite 10000; do echo waiting for azurite; sleep 3; done
+      containers:
+        - name: ingestion-api
+          image: petra/ingestion-api:dev
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5198
+          envFrom:
+            - configMapRef: { name: petra-config }
+            - secretRef: { name: petra-sql-secret }
+            - secretRef: { name: petra-blob-secret }
+          readinessProbe:
+            httpGet: { path: /health, port: 5198 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet: { path: /health, port: 5198 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 6
+          resources:
+            requests: { cpu: "50m", memory: "128Mi" }
+            limits: { memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestion-api
+  namespace: petra
+spec:
+  selector: { app: ingestion-api }
+  ports:
+    - port: 5198
+      targetPort: 5198

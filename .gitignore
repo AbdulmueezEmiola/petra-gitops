@@ -1,0 +1,4 @@
+# Real secret values are never committed here, same convention as the app
+# source repo (AbdulmueezEmiola/PETRA). Only the .example template is tracked.
+k8s/10-secrets.yaml
+!k8s/10-secrets.yaml.example

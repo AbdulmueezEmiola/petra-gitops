@@ -1,0 +1,27 @@
+# Non-secret app configuration, shared by every .NET service and the agent.
+# Mirrors deploy/compose.yaml's service names, swapped from localhost ports
+# to in-cluster Kubernetes Service DNS names.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: petra-config
+  namespace: petra
+data:
+  Kafka__BootstrapServers: "kafka:9092"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  Cosmos__Endpoint: "https://cosmos:8081"
+  Cosmos__ConnectionMode: "Gateway"
+  Cosmos__Database: "petra"
+  Cosmos__Container: "audit"
+  # The emulator's cert is self-signed and isn't in any container's trust
+  # store; this flag only ever applies to that emulator (see Program.cs in
+  # Petra.Operations.Api / Petra.Processing.Functions), never a real Cosmos
+  # account, which has a CA-signed cert.
+  Cosmos__AllowInvalidCert: "true"
+  Cosmos__AutoCreate: "true"
+  Redis__ConnectionString: "redis:6379"
+  REDIS_URL: "redis://redis:6379"
+  CoreBanking__BaseUrl: "http://corebanking-mock:5134"
+  Otel__Endpoint: "http://jaeger:4318"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318/v1/traces"
+  MCP_SERVER_URL: "http://mcp:5250/mcp"

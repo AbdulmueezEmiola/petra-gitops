@@ -1,0 +1,32 @@
+# Applies EF Core migrations before the app Deployments need the schema.
+# Annotated as an Argo CD PreSync hook (ignored by plain `kubectl apply`,
+# which just runs it as a normal Job) so every sync re-applies migrations -
+# a no-op once the schema's current, same idempotency EF migrations already
+# give the `dotnet ef database update` in the README.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+  namespace: petra
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-sqlserver
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - until nc -z sqlserver 1433; do echo waiting for sqlserver; sleep 3; done
+      containers:
+        - name: db-migrate
+          image: petra/ingestion-api:migrate
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: { name: petra-config }
+            - secretRef: { name: petra-sql-secret }

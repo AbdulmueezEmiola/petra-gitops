@@ -1,0 +1,21 @@
+image:
+  repository: petra/agent
+  tag: dev
+  pullPolicy: Never
+
+replicaCount: 1
+
+service:
+  port: 8000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 768Mi
+
+sharedConfigMap: petra-config
+sharedAgentSecret: petra-agent-secret
+
+namespace: petra
