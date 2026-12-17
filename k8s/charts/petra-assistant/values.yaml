@@ -1,7 +1,7 @@
 image:
-  repository: petra/agent
-  tag: dev
-  pullPolicy: Never
+  repository: ghcr.io/abdulmueezemiola/agent
+  tag: c53321580477c5c3ab066d2a2eff43ae8de707a8
+  pullPolicy: IfNotPresent
 
 replicaCount: 1
 

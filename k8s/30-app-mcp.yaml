@@ -22,8 +22,8 @@ spec:
               until nc -z redis 6379; do echo waiting for redis; sleep 3; done
       containers:
         - name: mcp
-          image: petra/mcp:dev
-          imagePullPolicy: Never
+          image: ghcr.io/abdulmueezemiola/mcp:c53321580477c5c3ab066d2a2eff43ae8de707a8
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5250
           envFrom:

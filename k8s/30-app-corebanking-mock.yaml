@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
         - name: corebanking-mock
-          image: petra/corebanking-mock:dev
-          imagePullPolicy: Never
+          image: ghcr.io/abdulmueezemiola/corebanking-mock:c53321580477c5c3ab066d2a2eff43ae8de707a8
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5134
           envFrom:

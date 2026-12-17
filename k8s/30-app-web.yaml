@@ -13,8 +13,8 @@ spec:
     spec:
       containers:
         - name: web
-          image: petra/web:dev
-          imagePullPolicy: Never
+          image: ghcr.io/abdulmueezemiola/web:c53321580477c5c3ab066d2a2eff43ae8de707a8
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
           readinessProbe:

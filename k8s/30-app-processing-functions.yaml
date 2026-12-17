@@ -30,8 +30,8 @@ spec:
               until nc -z corebanking-mock 5134; do echo waiting for corebanking-mock; sleep 3; done
       containers:
         - name: processing-functions
-          image: petra/processing-functions:dev
-          imagePullPolicy: Never
+          image: ghcr.io/abdulmueezemiola/processing-functions:c53321580477c5c3ab066d2a2eff43ae8de707a8
+          imagePullPolicy: IfNotPresent
           env:
             # This is a generic host (Host.CreateApplicationBuilder), not
             # ASP.NET Core - it reads DOTNET_ENVIRONMENT, not
