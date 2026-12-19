@@ -23,7 +23,7 @@ spec:
               until nc -z azurite 10000; do echo waiting for azurite; sleep 3; done
       containers:
         - name: ingestion-api
-          image: ghcr.io/abdulmueezemiola/ingestion-api:c53321580477c5c3ab066d2a2eff43ae8de707a8
+          image: ghcr.io/abdulmueezemiola/ingestion-api:dee1c7e3a56c4dbfa35a4d747294c1b078e0a3d8
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5198
