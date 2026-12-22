@@ -30,7 +30,7 @@ spec:
               until nc -z corebanking-mock 5134; do echo waiting for corebanking-mock; sleep 3; done
       containers:
         - name: processing-functions
-          image: ghcr.io/abdulmueezemiola/processing-functions:dee1c7e3a56c4dbfa35a4d747294c1b078e0a3d8
+          image: ghcr.io/abdulmueezemiola/processing-functions:0881d12715b5f2472eb66ca96205cbb8a5a8c34b
           imagePullPolicy: IfNotPresent
           env:
             # This is a generic host (Host.CreateApplicationBuilder), not

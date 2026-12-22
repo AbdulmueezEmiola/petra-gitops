@@ -13,8 +13,8 @@ spec:
     spec:
       containers:
         - name: compliance-reviewer
-          image: petra/compliance-reviewer:dev
-          imagePullPolicy: Never
+          image: ghcr.io/abdulmueezemiola/compliance-reviewer:0881d12715b5f2472eb66ca96205cbb8a5a8c34b
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8100
           envFrom:

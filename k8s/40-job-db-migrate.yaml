@@ -25,7 +25,7 @@ spec:
             - until nc -z sqlserver 1433; do echo waiting for sqlserver; sleep 3; done
       containers:
         - name: db-migrate
-          image: ghcr.io/abdulmueezemiola/ingestion-api:migrate-dee1c7e3a56c4dbfa35a4d747294c1b078e0a3d8
+          image: ghcr.io/abdulmueezemiola/ingestion-api:migrate-0881d12715b5f2472eb66ca96205cbb8a5a8c34b
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef: { name: petra-config }
