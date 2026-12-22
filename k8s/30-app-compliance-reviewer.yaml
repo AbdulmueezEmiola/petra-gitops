@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: compliance-reviewer
+  namespace: petra
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: compliance-reviewer }
+  template:
+    metadata:
+      labels: { app: compliance-reviewer }
+    spec:
+      containers:
+        - name: compliance-reviewer
+          image: petra/compliance-reviewer:dev
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8100
+          envFrom:
+            - configMapRef: { name: petra-config }
+            - secretRef: { name: petra-compliance-reviewer-secret }
+          readinessProbe:
+            httpGet: { path: /health, port: 8100 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet: { path: /health, port: 8100 }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 6
+          resources:
+            requests: { cpu: "50m", memory: "128Mi" }
+            limits: { memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: compliance-reviewer
+  namespace: petra
+spec:
+  selector: { app: compliance-reviewer }
+  ports:
+    - port: 8100
+      targetPort: 8100
