@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/abdulmueezemiola/agent
-  tag: 0881d12715b5f2472eb66ca96205cbb8a5a8c34b
+  tag: 9aa098b256d8b34e3d618da156993f839cadf429
   pullPolicy: IfNotPresent
 
 replicaCount: 1

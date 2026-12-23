@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: compliance-reviewer
-          image: ghcr.io/abdulmueezemiola/compliance-reviewer:0881d12715b5f2472eb66ca96205cbb8a5a8c34b
+          image: ghcr.io/abdulmueezemiola/compliance-reviewer:9aa098b256d8b34e3d618da156993f839cadf429
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8100

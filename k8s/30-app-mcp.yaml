@@ -22,7 +22,7 @@ spec:
               until nc -z redis 6379; do echo waiting for redis; sleep 3; done
       containers:
         - name: mcp
-          image: ghcr.io/abdulmueezemiola/mcp:0881d12715b5f2472eb66ca96205cbb8a5a8c34b
+          image: ghcr.io/abdulmueezemiola/mcp:9aa098b256d8b34e3d618da156993f839cadf429
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5250

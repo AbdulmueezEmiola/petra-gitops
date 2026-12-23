@@ -24,7 +24,7 @@ spec:
               until nc -z cosmos 8081; do echo waiting for cosmos; sleep 3; done
       containers:
         - name: operations-api
-          image: ghcr.io/abdulmueezemiola/operations-api:0881d12715b5f2472eb66ca96205cbb8a5a8c34b
+          image: ghcr.io/abdulmueezemiola/operations-api:9aa098b256d8b34e3d618da156993f839cadf429
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5219
