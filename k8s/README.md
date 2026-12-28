@@ -24,6 +24,7 @@ deploy/
   argocd/              the two Argo CD Application manifests (apply once, by hand)
   k8s/
     00-namespace.yaml
+    05-serviceaccount.yaml      registry login for every pod (private images)
     10-config.yaml              non-secret ConfigMap shared by every service
     10-secrets.yaml.example     template for the gitignored 10-secrets.yaml
     20-infra-*.yaml             the 6 infra deployments (sqlserver, kafka,
@@ -168,6 +169,21 @@ templating its own copies, since both land in the same `petra` namespace.
 
 ## Notes and gotchas
 
+- **Private images.** The pipeline's `ghcr.io` packages are private, so the
+  cluster needs a login to pull them. Create a **classic** GitHub token with
+  only the `read:packages` scope, then run this once per cluster and paste
+  the token at the prompt:
+
+  ```bash
+  printf 'Token: '; read -rs GHCR_TOKEN; echo
+  kubectl create secret docker-registry ghcr-pull -n petra \
+    --docker-server=ghcr.io --docker-username=<github-user> \
+    --docker-password="$GHCR_TOKEN"
+  unset GHCR_TOKEN
+  ```
+
+  `05-serviceaccount.yaml` gives it to every pod. Pods created before the
+  ServiceAccount had it need deleting so they are recreated with it.
 - **Blob storage connection string.** `Petra.Ingestion.Api` reads
   `BlobStorage:ConnectionString` from config, falling back to
   `UseDevelopmentStorage=true` so local `dotnet run` is unaffected — needed
