@@ -6,6 +6,8 @@ kind: ConfigMap
 metadata:
   name: petra-config
   namespace: petra
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
 data:
   Kafka__BootstrapServers: "kafka:9092"
   KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"

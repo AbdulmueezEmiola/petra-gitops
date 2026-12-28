@@ -1,15 +1,20 @@
 # Applies EF Core migrations before the app Deployments need the schema.
-# Annotated as an Argo CD PreSync hook (ignored by plain `kubectl apply`,
-# which just runs it as a normal Job) so every sync re-applies migrations -
-# a no-op once the schema's current, same idempotency EF migrations already
-# give the `dotnet ef database update` in the README.
+# An Argo CD Sync hook (ignored by plain `kubectl apply`, which just runs it as
+# a normal Job), so every sync re-applies migrations - a no-op once the schema's
+# current, same idempotency EF migrations already give the
+# `dotnet ef database update` in the README.
+#
+# Sync waves set the order: SQL Server and petra-config (-2), this Job (-1),
+# then everything else (0). It can't be a PreSync hook: on an empty cluster that
+# waits for a SQL Server that Argo CD only creates once the hook has finished.
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: db-migrate
   namespace: petra
   annotations:
-    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "-1"
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 6

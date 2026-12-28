@@ -29,10 +29,11 @@ spec:
           ports:
             - containerPort: 5219
           env:
-            # Same dev-header auth stub local dev already runs under -
-            # DevAuthenticationHandler only registers when IsDevelopment().
-            # Real auth is Sprint 6 Phase E (Entra ID), out of scope here.
+            # For the Cosmos emulator's cert bypass, which only works in Development.
             - { name: ASPNETCORE_ENVIRONMENT, value: "Development" }
+            # Trusts the X-Dev-User/X-Dev-Role headers without verifying them.
+            # Real auth is Sprint 6 Phase E (Entra ID), out of scope here.
+            - { name: Auth__Mode, value: "DevHeader" }
           envFrom:
             - configMapRef: { name: petra-config }
             - secretRef: { name: petra-sql-secret }

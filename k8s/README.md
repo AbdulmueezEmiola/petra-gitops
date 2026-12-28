@@ -29,7 +29,7 @@ deploy/
     20-infra-*.yaml             the 6 infra deployments (sqlserver, kafka,
                                  azurite, redis, cosmos, jaeger)
     30-app-*.yaml                the 5 .NET services + the Angular/nginx web service
-    40-job-db-migrate.yaml       EF Core migrations, as an Argo CD PreSync hook
+    40-job-db-migrate.yaml       EF Core migrations, as an Argo CD Sync hook
     charts/petra-assistant/      the agent's Helm chart
 ```
 
