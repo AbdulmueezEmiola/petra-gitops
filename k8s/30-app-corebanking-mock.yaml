@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: corebanking-mock
-          image: ghcr.io/abdulmueezemiola/corebanking-mock:1314492787270a904569e4b5c0a24ab865255a4a
+          image: ghcr.io/abdulmueezemiola/corebanking-mock:4756ee33c3766f64ddceaf719b6652d119e8a63d
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5134
